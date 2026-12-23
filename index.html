@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الهوا — استوديو تصوير فوتوغرافي</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Cg transform='translate(32 32)' fill='none' stroke='%23111111' stroke-width='2.4'%3E%3Cpath d='M-18-9v-9h9M18-9v-9h-9M-18 9v9h9M18 9v9h-9'/%3E%3Ccircle r='14'/%3E%3Ccircle r='5.5' fill='%23d98b73' stroke='none'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #faf8f6;
+      --dark: #14100e;
+      --dark-soft: #1f1916;
+      --accent: #d98b73;
+      --gold: #d9a441;
+      --gold-dark: #b98627;
+      --ink: #111111;
+      --muted: #666666;
+      --line: #e9e4df;
+      --radius: 18px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 76px;
+      --font-ar: 'Cairo', sans-serif;
+      --font-display-ar: 'Amiri', serif;
+      --font-display-en: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ar);
+      font-size: 16px;
+      line-height: 1.75;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .en-title { font-family: var(--font-display-en); letter-spacing: 0.02em; font-weight: 600; }
+    .container { width: min(1240px, 92vw); margin-inline: auto; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    @keyframes sheen {
+      0% { transform: translateX(-140%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .brand-link { display: inline-flex; align-items: center; gap: 11px; position: relative; }
+    .brand-logo { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand-logo .aperture-ring { transform-origin: 32px 32px; transition: transform 0.65s var(--ease); }
+    .brand-link:hover .brand-logo .aperture-ring { transform: rotate(90deg); }
+    .brand-wordmark { font-family: var(--font-display-ar); font-size: 1.75rem; font-weight: 700; line-height: 1; position: relative; padding-bottom: 3px; }
+    .brand-wordmark::after { content: ""; position: absolute; right: 0; bottom: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.35s var(--ease); }
+    .brand-link:hover .brand-wordmark::after { width: 100%; }
+
+    .site-header { position: sticky; top: 0; z-index: 60; background: var(--dark); border-bottom: 1px solid #2a231f; color: #f3ece4; }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); gap: 16px; position: relative; }
+    .nav-list { display: flex; align-items: center; gap: 24px; list-style: none; font-size: 0.95rem; font-weight: 500; }
+    .nav-link { color: #f3ece4; padding: 8px 0; display: inline-flex; transition: color 0.2s var(--ease); }
+    .nav-link:hover { color: var(--gold); }
+    .site-header .brand-logo [stroke] { stroke: #f3ece4; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .burger { display: none; background: none; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; width: 42px; height: 42px; font-size: 1.2rem; cursor: pointer; color: #f3ece4; }
+
+    .cta-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px;
+      background: var(--ink); color: #fff; font-size: 0.94rem; font-weight: 600; border: 0; cursor: pointer;
+      position: relative; overflow: hidden; transition: 0.28s var(--ease);
+    }
+    .cta-pill::after {
+      content: ""; position: absolute; inset: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+    }
+    .cta-pill:hover::after { animation: sheen 0.75s var(--ease); }
+    .cta-pill:hover { background: var(--accent); transform: translateY(-2px); }
+
+    .social-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center; transition: 0.28s var(--ease);
+    }
+    .social-btn svg { width: 19px; height: 19px; fill: currentColor; }
+    .social-btn:hover { transform: translateY(-3px) scale(1.05); border-color: var(--ink); background: var(--ink); color: #fff; }
+    .floating-socials {
+      position: fixed; left: 12px; top: 50%; transform: translateY(-50%); z-index: 80;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+
+    #homeView[hidden], #detailView[hidden] { display: none; }
+
+    .hero { padding: 0; background: var(--dark); color: #f3ece4; }
+    .hero-split { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - var(--header-h)); min-height: 520px; }
+    .hero-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px 8vw; animation: fadeUp 0.8s var(--ease) both; }
+    .hero-text h1 { font-family: var(--font-display-ar); font-size: clamp(2.9rem, 6vw, 5.4rem); line-height: 1.3; font-weight: 700; }
+    .hero-text p { color: #b9ada2; font-size: 1.15rem; margin: 14px 0 30px; }
+    .hero-text .cta-pill { background: var(--gold); color: var(--dark); border-radius: 8px; padding: 14px 40px; font-weight: 700; box-shadow: 0 12px 28px rgba(217,164,65,0.22); }
+    .hero-photo { min-height: 0; overflow: hidden; }
+    .hero-photo img { object-position: center 20%; transition: transform 1.2s var(--ease); }
+    .hero:hover .hero-photo img { transform: scale(1.03); }
+
+    .chips {
+      position: sticky; top: var(--header-h); z-index: 40;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
+      padding: 10px 14px; background: rgba(247, 242, 234, 0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e9dfce;
+    }
+    .chips button {
+      flex: none; font-family: var(--font-display-en); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em;
+      padding: 5px 18px; border-radius: 999px; border: 1px solid #d9c39a; background: #fff; cursor: pointer;
+      transition: 0.25s var(--ease);
+    }
+    .chips button:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .chips .on { background: var(--gold); border-color: var(--gold); color: var(--dark); box-shadow: 0 6px 16px rgba(217,164,65,0.28); }
+
+    .wrap2 { width: min(1140px, 92vw); margin: auto; padding: 0 0 76px; }
+    .wrap2 > section { padding-top: 44px; scroll-margin-top: 138px; }
+
+    .packages-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: var(--font-display-ar); font-size: 2.15rem; font-weight: 700; line-height: 1.25;
+      border-inline-start: 4px solid var(--gold); padding-inline-start: 12px;
+    }
+    .section-title.en { font-family: var(--font-display-en); font-size: 2.35rem; letter-spacing: 0.03em; }
+
+    .avail-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-soft); border: 1px solid #e5d8c4; color: var(--dark);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 700;
+    }
+    .avail-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #1f9d68;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .avail-list-box {
+      background: linear-gradient(135deg, #fbf8f3 0%, #f5ede0 100%);
+      border: 1px solid #e6d8c3; border-radius: 20px;
+      padding: 14px 16px; margin-bottom: 26px;
+      animation: fadeUp 0.6s var(--ease) both;
+    }
+    .avail-list-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.92rem; font-weight: 700; color: #4a3f35; margin-bottom: 10px;
+    }
+    .avail-list {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .avail-pill {
+      flex: none; display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid #dfcfb6; border-radius: 999px;
+      padding: 6px 14px; font-size: 0.86rem; font-weight: 600; color: var(--dark);
+      cursor: pointer; transition: 0.25s var(--ease);
+    }
+    .avail-pill:hover {
+      background: var(--dark); color: #f3ece4; border-color: var(--dark);
+      transform: translateY(-2px);
+    }
+    .avail-pill strong { font-family: var(--font-display-en); font-size: 1rem; direction: ltr; unicode-bidi: isolate; }
+    .avail-pill span { color: var(--gold-dark); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+    .avail-pill:hover span { color: var(--gold); }
+
+    .pkg-group { margin-bottom: 34px; animation: fadeUp 0.55s var(--ease) both; }
+    .pkg-group[hidden] { display: none; }
+    .pkg-group-header {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .pkg-group-header h3 { font-family: var(--font-display-en); font-size: 1.48rem; font-weight: 600; color: var(--dark); }
+    .pkg-group-header span { font-size: 0.88rem; color: var(--muted); }
+
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-items: stretch; }
+
+    .card {
+      min-width: 0; display: flex; flex-direction: column;
+      background: #fff; border: 1px solid #e9dfce; border-radius: var(--radius);
+      overflow: hidden; cursor: pointer;
+      animation: fadeUp 0.6s var(--ease) both;
+      animation-delay: var(--d, 0ms);
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgba(20, 16, 14, 0.12); border-color: var(--gold); }
+
+    .card-media { position: relative; aspect-ratio: 4 / 3; background: var(--dark); overflow: hidden; }
+    .card-media img { transition: transform 0.6s var(--ease); object-position: center 22%; }
+    .card:hover .card-media img { transform: scale(1.07); }
+    .card-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(20, 16, 14, 0.86); color: #f3ece4;
+      font-family: var(--font-display-en); font-size: 0.92rem; font-weight: 600; padding: 2px 11px; border-radius: 999px;
+    }
+
+    .card-body { display: flex; flex-direction: column; flex: 1; padding: 15px; gap: 8px; }
+    .card-title { font-family: var(--font-display-en); font-size: 1.28rem; font-weight: 700; color: var(--dark); direction: ltr; text-align: left; line-height: 1.2; }
+    .card-desc { color: #5f544b; font-size: 0.89rem; line-height: 1.7; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px dashed #eadfce; }
+    .card-price { font-weight: 700; font-size: 0.96rem; color: var(--dark); direction: ltr; unicode-bidi: isolate; }
+    .card-actions { display: flex; gap: 6px; }
+    .view-btn {
+      font-size: 0.82rem; font-weight: 600; background: var(--bg-soft); color: var(--dark);
+      border: 1px solid #dfd3c0; border-radius: 9px; padding: 6px 12px; cursor: pointer; transition: 0.2s var(--ease);
+    }
+    .view-btn:hover { border-color: var(--dark); }
+    .book {
+      font-family: var(--font-display-en); font-size: 1rem; font-weight: 700; letter-spacing: 0.03em;
+      background: var(--gold); color: var(--dark); border: 0; border-radius: 9px; padding: 6px 15px; cursor: pointer;
+      position: relative; overflow: hidden; transition: 0.25s var(--ease);
+    }
+    .book:hover { background: var(--gold-dark); color: #fff; transform: translateY(-1px); }
+
+    .detail-view {
+      min-height: calc(100vh - var(--header-h));
+      background: radial-gradient(circle at top right, #2a211c 0%, var(--dark) 48%, #0d0a09 100%);
+      color: #f3ece4; padding: 24px 0 96px;
+      animation: fadeUp 0.45s var(--ease) both;
+    }
+    .detail-container { width: min(1140px, 92vw); margin-inline: auto; }
+    .detail-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08); color: #f3ece4;
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 8px 18px; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: 0.22s var(--ease);
+    }
+    .back-btn:hover { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+
+    .detail-hero {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px; padding: 24px; margin-bottom: 34px;
+    }
+    .detail-cover { aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); animation: floatSoft 6s ease-in-out infinite; }
+    .detail-cover img { object-position: center 22%; }
+    .detail-badge {
+      display: inline-block; font-family: var(--font-display-en); font-size: 1rem; font-weight: 600;
+      color: var(--gold); border: 1px solid rgba(217,164,65,0.45); background: rgba(217,164,65,0.12);
+      padding: 2px 14px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .detail-title { font-family: var(--font-display-en); font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.15; margin-bottom: 8px; direction: ltr; text-align: right; }
+    .detail-price { font-size: 1.45rem; font-weight: 700; color: var(--gold); direction: ltr; unicode-bidi: isolate; margin-bottom: 16px; }
+    .detail-list { list-style: none; display: grid; gap: 8px; margin-bottom: 22px; }
+    .detail-list li { display: flex; align-items: center; gap: 10px; font-size: 0.96rem; color: #e8dfd5; }
+    .detail-list li::before { content: "✦"; color: var(--gold); font-size: 0.85rem; flex-shrink: 0; }
+    .detail-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--gold); color: var(--dark); font-weight: 700; font-size: 1rem;
+      border: 0; border-radius: 12px; padding: 12px 32px; cursor: pointer; transition: 0.25s var(--ease);
+    }
+    .detail-cta:hover { background: #e8b85c; transform: translateY(-2px); }
+
+    .detail-gallery-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+    .detail-gallery-head h3 { font-family: var(--font-display-en); font-size: 1.85rem; color: #f3ece4; }
+    .detail-gallery-head span { font-size: 0.88rem; color: #b9ada2; }
+    .detail-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .detail-shot {
+      aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.1); background: var(--dark-soft);
+    }
+    .detail-shot img { transition: transform 0.5s var(--ease); }
+    .detail-shot:hover img { transform: scale(1.06); }
+
+    .gal { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .gal img { aspect-ratio: 4 / 5; border-radius: 12px; cursor: pointer; transition: transform 0.45s var(--ease); }
+    .gal img:hover { transform: scale(1.04); }
+    .txt { color: #5f544b; font-size: 1.02rem; line-height: 1.85; max-width: 64ch; }
+    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .links a {
+      background: #fff; border: 1px solid #e9dfce; border-radius: 12px; padding: 13px;
+      text-align: center; font-family: var(--font-display-en); font-size: 1.18rem; font-weight: 600;
+      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .links a:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 22px; max-width: 780px; width: 100%; max-height: 92svh; overflow-y: auto; position: relative; padding: 22px; animation: fadeUp 0.3s var(--ease) both; }
+    .modal-close { position: sticky; top: 0; float: left; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: 1.2rem; cursor: pointer; z-index: 2; }
+    .lightbox-img { width: auto; max-width: 100%; max-height: 68svh; margin-inline: auto; object-fit: contain; background: #111; border-radius: 14px; margin-bottom: 12px; }
+    .form-grid { display: grid; gap: 12px; margin-top: 12px; }
+    .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font-size: 0.98rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 980px) {
+      .nav-list { display: none; }
+      .nav-list.open { display: flex; position: absolute; top: 100%; right: 0; left: 0; flex-direction: column; gap: 6px; background: var(--dark); padding: 14px 18px 18px; border-bottom: 1px solid #2a231f; }
+      .burger { display: inline-grid; place-items: center; margin-inline-start: auto; }
+      .floating-socials {
+        top: auto; bottom: 12px; left: 50%; transform: translateX(-50%);
+        flex-direction: row; gap: 10px;
+        background: rgba(20, 16, 14, 0.9); backdrop-filter: blur(8px);
+        padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .floating-socials .social-btn { width: 36px; height: 36px; }
+      .detail-hero { grid-template-columns: 1fr; padding: 18px; }
+      .detail-gallery { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      :root { --header-h: 64px; }
+      body { font-size: 15px; line-height: 1.7; }
+      .chips { gap: 6px; padding: 8px 10px; }
+      .chips button { font-size: 0.95rem; padding: 4px 12px; }
+      .wrap2 { width: min(100%, 94vw); padding-bottom: 92px; }
+      .wrap2 > section { padding-top: 30px; scroll-margin-top: 148px; }
+      .section-title { font-size: 1.75rem; }
+      .section-title.en { font-size: 1.95rem; }
+      .pkg-grid { grid-template-columns: 1fr; gap: 14px; }
+      .card-media { aspect-ratio: 16 / 10; }
+      .gal { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .links { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .hero-split { display: flex; flex-direction: column; height: auto; min-height: 0; }
+      .hero-photo { height: 52svh; flex: none; order: -1; }
+      .hero-text { align-items: center; text-align: center; padding: 22px 18px 34px; }
+      .hero-text h1 { font-size: 2.55rem; line-height: 1.32; }
+      .hero-text h1 br { display: none; }
+      .hero-text p { font-size: 0.98rem; margin: 6px 0 18px; }
+      .hero-text .cta-pill { width: 100%; max-width: 320px; justify-content: center; }
+      .detail-cta { width: 100%; }
+      .detail-gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .detail-view { padding-bottom: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand-link" href="#top" id="brandHomeLink" aria-label="الهوا">
+        <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 22V12h10M56 22V12H46M8 42v10h10M56 42v10H46" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round"/>
+          <g class="aperture-ring">
+            <circle cx="32" cy="32" r="16" fill="none" stroke="#111111" stroke-width="2.2"/>
+            <path d="M32 16l10 12M46 24l-2 16M42 46l-16-2M18 40l2-16M22 18l16 2" stroke="#111111" stroke-width="1.8"/>
+          </g>
+          <circle cx="32" cy="32" r="6" fill="#d98b73"/>
+          <circle cx="49" cy="15" r="2.6" fill="#d98b73"/>
+        </svg>
+        <span class="brand-wordmark">الهوا</span>
+      </a>
+
+      <ul class="nav-list" id="navList">
+        <li><a class="nav-link en-title" href="#works">Works</a></li>
+        <li><a class="nav-link" href="#about">من أنا</a></li>
+        <li><a class="nav-link en-title" href="#packages">Packages</a></li>
+        <li><a class="nav-link en-title" href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="header-actions">
+        <button class="burger" id="burgerBtn" type="button" aria-label="القائمة" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="floating-socials" aria-label="روابط التواصل السريعة">
+    <a class="social-btn" href="https://wa.me/201024158130" target="_blank" rel="noopener noreferrer" aria-label="واتساب">
+      <svg viewBox="0 0 24 24"><path d="M20.5 3.5A11 11 0 0 0 3.2 16.8L2 22l5.4-1.4A11 11 0 1 0 20.5 3.5zm-8.5 18a9 9 0 0 1-4.6-1.3l-.3-.2-3.2.8.9-3.1-.2-.3A9 9 0 1 1 12 21.5zm5-6.8c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.1.2-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8.2 8.2 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/></svg>
+    </a>
+    <a class="social-btn" href="https://www.facebook.com/share/1FLZLEjiDS/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك">
+      <svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8.3v3.2h2.8V22h2.4z"/></svg>
+    </a>
+    <a class="social-btn" href="https://instagram.com/mohamed_said_ph1" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام">
+      <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm9.6 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+    </a>
+  </aside>
+
+  <!-- HOME VIEW -->
+  <main id="homeView">
+    <section class="hero" id="top">
+      <div class="hero-split">
+        <div class="hero-text">
+          <h1>صور تحكي<br>حكايتك</h1>
+          <p>أفراح · خطوبة · بورتريه</p>
+          <button class="cta-pill" type="button" data-open-booking>احجز جلستك</button>
+        </div>
+        <div class="hero-photo"><img src="الهوا.jpeg" alt="من تصوير الهوا"></div>
+      </div>
+    </section>
+
+    <nav class="chips" id="chips" aria-label="تصنيف الباكدجات">
+      <button class="on" data-f="all">All</button>
+      <button data-f="w">Wedding</button>
+      <button data-f="e">Engagement &amp; Katb El-Ketab</button>
+      <button data-f="s">Sessions &amp; Extras</button>
+    </nav>
+
+    <div class="wrap2">
+      <section id="packages">
+        <div class="packages-head">
+          <h2 class="section-title en">Packages</h2>
+          <div class="avail-badge">
+            <span class="avail-dot" aria-hidden="true"></span>
+            <span id="availCountText">11 باكدج متاح</span>
+          </div>
+        </div>
+
+        <div class="avail-list-box" aria-label="قائمة الباكدجات المتاحة">
+          <div class="avail-list-title">
+            <span>الباكدجات المتاحة للحجز الآن (اضغط لعرض التفاصيل)</span>
+            <span style="color:var(--muted); font-size:0.8rem;">اسحب يمين/شمال ←</span>
+          </div>
+          <div class="avail-list" id="availList"></div>
+        </div>
+
+        <div id="packagesMount"></div>
+      </section>
+
+      <section id="works">
+        <h2 class="section-title en">Works</h2>
+        <div class="gal">
+          <img src="1.jpg" alt="Work 1">
+          <img src="2.jpg" alt="Work 2">
+          <img src="3.jpg" alt="Work 3">
+          <img src="4.jpg" alt="Work 4">
+        </div>
+      </section>
+
+      <section id="about">
+        <h2 class="section-title">من أنا</h2>
+        <p class="txt">أؤمن إن أحلى صورة هي اللي تشبهك. بنرافقك من اختيار المكان لحد تسليم الصور.</p>
+      </section>
+
+      <section id="contact">
+        <h2 class="section-title en">Contact</h2>
+        <div class="links">
+          <a href="https://wa.me/201024158130" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href="tel:+201024158130">Call</a>
+          <a href="https://instagram.com/mohamed_said_ph1" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.facebook.com/share/1FLZLEjiDS/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- PACKAGE DETAIL VIEW -->
+  <section id="detailView" class="detail-view" hidden aria-live="polite">
+    <div class="detail-container">
+      <div class="detail-topbar">
+        <button type="button" class="back-btn" id="backHomeBtn">→ رجوع لكل الباكدجات</button>
+        <span class="detail-badge" id="detailBadge" style="margin:0;"></span>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-cover">
+          <img id="detailCoverImg" src="" alt="" />
+        </div>
+        <div>
+          <h2 class="detail-title" id="detailTitle"></h2>
+          <div class="detail-price" id="detailPrice"></div>
+          <ul class="detail-list" id="detailFeatures"></ul>
+          <button type="button" class="detail-cta" id="detailBookBtn">احجز هذا الباكدج عبر واتساب</button>
+        </div>
+      </div>
+
+      <div class="detail-gallery-head">
+        <h3>Package Gallery</h3>
+        <span>اضغط على أي صورة للتكبير</span>
+      </div>
+      <div class="detail-gallery" id="detailGallery"></div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" id="closeLightbox" type="button" aria-label="إغلاق">×</button>
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <h3 id="lightboxTitle" class="en-title" style="font-size:1.5rem;"></h3>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal-box" style="max-width:520px;">
+      <button class="modal-close" id="closeBooking" type="button" aria-label="إغلاق">×</button>
+      <h3 style="font-family:var(--font-display-ar); font-size:1.85rem; font-weight:700;">احجز جلستك مع الهوا</h3>
+      <form class="form-grid" id="bookingForm">
+        <input type="text" name="name" placeholder="الاسم الكامل" maxlength="80" required />
+        <input type="tel" name="phone" placeholder="رقم الهاتف / واتساب" maxlength="20" required />
+        <select name="package" id="bookingSelect" required>
+          <option value="">اختر نوع الباكدج</option>
+        </select>
+        <textarea name="notes" rows="3" placeholder="تفاصيل الموعد أو المكان" maxlength="400"></textarea>
+        <button class="cta-pill" type="submit" style="justify-content:center;">إرسال الطلب على واتساب</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = '201024158130';
+    const ALLOWED_WA_PREFIX = 'https://wa.me/';
+
+    const GROUPS = [
+      { id: 'w', title: 'Wedding Packages', count: '4 باكدجات' },
+      { id: 'e', title: 'Engagement & Katb El-Ketab', count: '3 باكدجات' },
+      { id: 's', title: 'Sessions & Extras', count: '4 خيارات' }
+    ];
+
+    /* غيّر روابط الصور هنا بأسماء صورك لاحقًا */
+    const PACKAGES = [
+      {
+        id: 'w1', group: 'w', badge: 'Wedding', title: 'Wedding Package 1', price: '5,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير السيشن', 'تصوير القاعة', 'ألبوم 30×45', '2 تابلوه 30×40', '20 كارت هدية'],
+        gallery: [
+          'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'w2', group: 'w', badge: 'Wedding', title: 'Wedding Package 2', price: '6,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير السيشن', 'تصوير القاعة', 'ألبوم 30×60', '2 تابلوه 40×50', '30 كارت هدية'],
+        gallery: [
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'w3', group: 'w', badge: 'Wedding', title: 'Wedding Package 3', price: '7,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير السيشن', 'تصوير القاعة', 'ألبوم 30×80', 'تابلوه 50×60', '50 كارت هدية'],
+        gallery: [
+          'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vip', group: 'w', badge: 'VIP', title: 'VIP Package', price: '18,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير التجهيزات', 'برومو سيشن', 'برومو القاعة', 'تصوير السيشن', 'تصوير القاعة', 'ألبوم كبير VIP', 'ميني ألبوم', '3 تابلوه 50×70', '2 تابلوه 40×50', '100 كارت هدية'],
+        gallery: [
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'e1', group: 'e', badge: 'Engagement', title: 'Package 1', price: '3,500 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير السيشن خطوبة', 'تصوير البارتي'],
+        gallery: [
+          'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'e2', group: 'e', badge: 'Katb El-Ketab', title: 'Package 2', price: '2,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير سيشن خطوبة أو كتب كتاب فقط'],
+        gallery: [
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'e3', group: 'e', badge: 'Home', title: 'Package 3', price: '1,500 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير كتب كتاب أو خطوبة أو حنة في البيت'],
+        gallery: [
+          'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 's4', group: 's', badge: 'Session', title: 'Package 4', price: '1,000 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80',
+        details: ['تصوير كاجوال أو عيد ميلاد خارجي'],
+        gallery: [
+          'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'reels', group: 's', badge: 'Extra', title: 'Extra: Reels', price: '500 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80',
+        details: ['إضافة ريلز مونتاج سريع بجودة عالية'],
+        gallery: [
+          'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'hall', group: 's', badge: 'Extra', title: 'Extra: Hall Promo', price: '1,500 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80',
+        details: ['برومو تصوير القاعة بالكامل'],
+        gallery: [
+          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'promo', group: 's', badge: 'Extra', title: 'Extra: Session Promo', price: '3,500 EGP', available: true,
+        cover: 'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=900&q=80',
+        details: ['برومو تصوير السيشن سينمائي'],
+        gallery: [
+          'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80'
+        ]
+      }
+    ];
+
+    const packagesMount = document.getElementById('packagesMount');
+    const availList = document.getElementById('availList');
+    const availCountText = document.getElementById('availCountText');
+    const bookingSelect = document.getElementById('bookingSelect');
+    const homeView = document.getElementById('homeView');
+    const detailView = document.getElementById('detailView');
+
+    function sanitizeText(val, maxLen = 120) {
+      return String(val || '').replace(/[<>]/g, '').trim().slice(0, maxLen);
+    }
+
+    function renderAvailableStrip(filter = 'all') {
+      const availableItems = PACKAGES.filter(p => p.available && (filter === 'all' || p.group === filter));
+      availCountText.textContent = `${availableItems.length} باكدج متاح`;
+      availList.replaceChildren(...availableItems.map(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avail-pill';
+        btn.dataset.openPkg = p.id;
+
+        const titleEl = document.createElement('strong');
+        titleEl.textContent = p.title;
+        const priceEl = document.createElement('span');
+        priceEl.textContent = p.price;
+
+        btn.append(titleEl, priceEl);
+        return btn;
+      }));
+    }
+
+    // Render Groups & Cards safely
+    GROUPS.forEach(g => {
+      const items = PACKAGES.filter(p => p.group === g.id);
+      const section = document.createElement('div');
+      section.className = 'pkg-group';
+      section.dataset.group = g.id;
+
+      const header = document.createElement('div');
+      header.className = 'pkg-group-header';
+      const h3 = document.createElement('h3');
+      h3.textContent = g.title;
+      const count = document.createElement('span');
+      count.textContent = g.count;
+      header.append(h3, count);
+
+      const grid = document.createElement('div');
+      grid.className = 'pkg-grid';
+
+      items.forEach((p, idx) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.openPkg = p.id;
+        card.style.setProperty('--d', `${idx * 65}ms`);
+
+        const media = document.createElement('div');
+        media.className = 'card-media';
+        const img = document.createElement('img');
+        img.src = p.cover;
+        img.alt = p.title;
+        img.loading = 'lazy';
+        const badge = document.createElement('span');
+        badge.className = 'card-badge';
+        badge.textContent = p.badge;
+        media.append(img, badge);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const title = document.createElement('h4');
+        title.className = 'card-title';
+        title.textContent = p.title;
+        const desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = p.details.join(' · ');
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+        const price = document.createElement('span');
+        price.className = 'card-price';
+        price.textContent = p.price;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'view-btn';
+        viewBtn.dataset.openPkg = p.id;
+        viewBtn.textContent = 'التفاصيل';
+
+        const bookBtn = document.createElement('button');
+        bookBtn.type = 'button';
+        bookBtn.className = 'book';
+        bookBtn.dataset.p = `${p.title} (${p.price})`;
+        bookBtn.textContent = 'Book';
+
+        actions.append(viewBtn, bookBtn);
+        footer.append(price, actions);
+        body.append(title, desc, footer);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
+
+      section.append(header, grid);
+      packagesMount.appendChild(section);
+    });
+
+    renderAvailableStrip('all');
+
+    PACKAGES.forEach(p => {
+      const label = `${p.title} (${p.price})`;
+      bookingSelect.add(new Option(label, label));
+    });
+
+    function attachFallback(scope = document) {
+      scope.querySelectorAll('img').forEach(img => {
+        img.addEventListener('error', () => {
+          if (!img.dataset.fallback) {
+            img.dataset.fallback = '1';
+            img.src = 'الهوا.jpeg';
+          }
+        }, { once: true });
+      });
+    }
+    attachFallback();
+
+    // Package Detail + History API
+    const detailBadge = document.getElementById('detailBadge');
+    const detailCoverImg = document.getElementById('detailCoverImg');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailPrice = document.getElementById('detailPrice');
+    const detailFeatures = document.getElementById('detailFeatures');
+    const detailGallery = document.getElementById('detailGallery');
+    const detailBookBtn = document.getElementById('detailBookBtn');
+    let openedPkgViaHistory = false;
+
+    function openPackageDetail(id, fromPopstate = false) {
+      const pkg = PACKAGES.find(p => p.id === id);
+      if (!pkg) return;
+
+      detailBadge.textContent = pkg.badge;
+      detailCoverImg.src = pkg.cover;
+      detailCoverImg.alt = pkg.title;
+      detailTitle.textContent = pkg.title;
+      detailPrice.textContent = pkg.price;
+
+      detailFeatures.replaceChildren(...pkg.details.map(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        return li;
+      }));
+
+      detailGallery.replaceChildren(...pkg.gallery.map((src, i) => {
+        const shot = document.createElement('div');
+        shot.className = 'detail-shot';
+        shot.dataset.lightbox = src;
+        shot.dataset.title = `${pkg.title} — ${i + 1}`;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `${pkg.title} ${i + 1}`;
+        img.loading = 'lazy';
+        shot.appendChild(img);
+        return shot;
+      }));
+
+      detailBookBtn.dataset.p = `${pkg.title} (${pkg.price})`;
+
+      if (!fromPopstate && detailView.hidden) {
+        history.pushState({ pkgId: id }, '', `#package-${id}`);
+        openedPkgViaHistory = true;
+      }
+
+      homeView.hidden = true;
+      detailView.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      attachFallback(detailView);
+    }
+
+    function goHome(targetHash, fromPopstate = false) {
+      if (!fromPopstate && openedPkgViaHistory && !detailView.hidden) {
+        openedPkgViaHistory = false;
+        history.back();
+        return;
+      }
+
+      openedPkgViaHistory = false;
+      detailView.hidden = true;
+      homeView.hidden = false;
+
+      if (targetHash) {
+        const el = document.querySelector(targetHash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('popstate', e => {
+      if (e.state && e.state.pkgId) {
+        openPackageDetail(e.state.pkgId, true);
+      } else if (!detailView.hidden) {
+        goHome('#packages', true);
+      }
+    });
+
+    document.getElementById('backHomeBtn').onclick = () => goHome('#packages', false);
+    document.getElementById('brandHomeLink').onclick = e => {
+      e.preventDefault();
+      goHome('#top', false);
+    };
+
+    availList.addEventListener('click', e => {
+      const pill = e.target.closest('[data-open-pkg]');
+      if (pill) openPackageDetail(pill.dataset.openPkg);
+    });
+
+    packagesMount.addEventListener('click', e => {
+      const bookBtn = e.target.closest('[data-p]');
+      if (bookBtn) {
+        e.stopPropagation();
+        openBooking(bookBtn.dataset.p);
+        return;
+      }
+      const trigger = e.target.closest('[data-open-pkg]');
+      if (trigger) openPackageDetail(trigger.dataset.openPkg);
+    });
+
+    // Booking Modal & WhatsApp
+    const bookingModal = document.getElementById('bookingModal');
+    const form = document.getElementById('bookingForm');
+
+    function openBooking(pkgLabel) {
+      if (pkgLabel) bookingSelect.value = pkgLabel;
+      bookingModal.classList.add('open');
+    }
+
+    document.querySelectorAll('[data-open-booking]').forEach(b => { b.onclick = () => openBooking(); });
+    detailBookBtn.onclick = () => openBooking(detailBookBtn.dataset.p);
+    document.getElementById('closeBooking').onclick = () => bookingModal.classList.remove('open');
+    bookingModal.onclick = e => { if (e.target === bookingModal) bookingModal.classList.remove('open'); };
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      const name = sanitizeText(form.elements.name.value, 80);
+      const rawPhone = String(form.elements.phone.value || '').replace(/[^\d+]/g, '').slice(0, 20);
+      const pkg = sanitizeText(form.elements.package.value, 100);
+      const notes = sanitizeText(form.elements.notes.value, 400);
+
+      if (!name || rawPhone.length < 8 || !pkg) return;
+
+      const message = [
+        'حجز جديد — استوديو الهوا',
+        `الاسم: ${name}`,
+        `الهاتف: ${rawPhone}`,
+        `الباكدج: ${pkg}`,
+        notes ? `تفاصيل الموعد/المكان: ${notes}` : null
+      ].filter(Boolean).join('\n');
+
+      const waUrl = `${ALLOWED_WA_PREFIX}${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      if (!waUrl.startsWith(ALLOWED_WA_PREFIX)) return;
+
+      const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!win) location.href = waUrl;
+      bookingModal.classList.remove('open');
+      form.reset();
+    };
+
+    // Lightbox
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+
+    function openLightbox(src, title) {
+      lightboxImg.src = src;
+      lightboxTitle.textContent = title || '';
+      lightboxModal.classList.add('open');
+    }
+
+    document.querySelectorAll('.gal img').forEach(img => {
+      img.onclick = () => openLightbox(img.currentSrc || img.src, img.alt);
+    });
+    detailGallery.addEventListener('click', e => {
+      const shot = e.target.closest('[data-lightbox]');
+      if (shot) openLightbox(shot.dataset.lightbox, shot.dataset.title);
+    });
+    document.getElementById('closeLightbox').onclick = () => lightboxModal.classList.remove('open');
+    lightboxModal.onclick = e => { if (e.target === lightboxModal) lightboxModal.classList.remove('open'); };
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        bookingModal.classList.remove('open');
+        lightboxModal.classList.remove('open');
+      }
+    });
+
+    // Chips Filter
+    document.getElementById('chips').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const filter = b.dataset.f;
+      document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.pkg-group').forEach(g => {
+        g.hidden = !(filter === 'all' || g.dataset.group === filter);
+      });
+      renderAvailableStrip(filter);
+      document.getElementById('packages').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // Mobile Nav
+    const nav = document.getElementById('navList');
+    const burgerBtn = document.getElementById('burgerBtn');
+    burgerBtn.onclick = () => {
+      const open = nav.classList.toggle('open');
+      burgerBtn.setAttribute('aria-expanded', String(open));
+    };
+    nav.querySelectorAll('a').forEach(a => {
+      a.onclick = e => {
+        nav.classList.remove('open');
+        burgerBtn.setAttribute('aria-expanded', 'false');
+        if (!detailView.hidden) {
+          e.preventDefault();
+          goHome(a.getAttribute('href'), false);
+        }
+      };
+    });
+
+    // Direct #package-<id> support
+    const initialMatch = location.hash.match(/^#package-(.+)$/);
+    if (initialMatch && PACKAGES.some(p => p.id === initialMatch[1])) {
+      openPackageDetail(initialMatch[1], true);
+    }
+  </script>
+</body>
+</html>
